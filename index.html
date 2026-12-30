@@ -1063,6 +1063,9 @@ h1,h2,h3,.d{font-family:var(--display);font-variation-settings:'opsz' 96;letter-
   <!-- GROWN-UPS -->
   <section class="screen s-grown" aria-label="Grown-ups">
     <div class="ghead"><h1>Grown-ups</h1><button class="gclose" id="gClose" type="button">Close</button></div>
+    <div id="planGate" class="gate"><label for="gateIn">This part is for grown-ups. Type these digits to open it: <span id="gateWords"></span></label>
+      <input id="gateIn" inputmode="numeric" autocomplete="off" maxlength="3" aria-describedby="gateBad"><p class="bad" id="gateBad" role="alert"></p></div>
+    <div id="grownBody" hidden>
     <div class="seg" role="tablist"><button role="tab" data-gp="progress" aria-selected="true" type="button">Progress</button><button role="tab" data-gp="plans" aria-selected="false" type="button">Plans</button><button role="tab" data-gp="students" aria-selected="false" type="button">Students</button></div>
 
     <div class="gp on" id="gp-progress">
@@ -1078,9 +1081,7 @@ h1,h2,h3,.d{font-family:var(--display);font-variation-settings:'opsz' 96;letter-
     </div>
 
     <div class="gp" id="gp-plans">
-      <div id="planGate" class="gate"><label for="gateIn">Grown-ups: type these digits to see the plans: <span id="gateWords"></span></label>
-        <input id="gateIn" inputmode="numeric" autocomplete="off" maxlength="3" aria-describedby="gateBad"><p class="bad" id="gateBad"></p></div>
-      <div id="planBody" hidden>
+      <div id="planBody">
         <h2>Plans</h2>
         <p>Free gives every child ten focused minutes a day. A paid plan gives more daily training, mock test day and a group progress report, and you can cancel at any time.</p>
         <div id="planList"></div>
@@ -1095,10 +1096,8 @@ h1,h2,h3,.d{font-family:var(--display);font-variation-settings:'opsz' 96;letter-
       <div class="tool"><span>Erase everything<small>Removes every student and all progress from this device. It cannot be undone. A subscription is not cancelled by this.</small></span></div><div class="toolact"><button class="tlink" id="pWipe" type="button">Erase all progress</button></div>
     </div>
 
-    <div class="proto"><b>Prototype controls</b>
-      <button id="pSkip" type="button">Jump to the end of today’s free time</button>
-      <button id="pCoins" type="button">Add 100 coins</button>
-      <button id="pChest" type="button">Finish today’s three</button></div>
+    
+    </div>
   </section>
 
   <nav class="nav" aria-label="Sections">
@@ -1123,7 +1122,7 @@ h1,h2,h3,.d{font-family:var(--display);font-variation-settings:'opsz' 96;letter-
 <div id="turn" class="turn" hidden><svg viewBox="0 0 60 60" width="72" height="72" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="19" y="8" width="22" height="38" rx="4"/><path d="M8 34c0 10 7 18 17 19M8 34l-4 6M8 34l6 4"/></svg><p>Turn your phone upright to train.</p></div>
 <div id="printArea" aria-hidden="true"></div>
 
-<script>window.__CLIPS={};</script>
+<script>window.__CLIPS={};window.__glPublic=true;</script>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -5447,7 +5446,7 @@ function genNumberLine(L){
     const key = `${tens} and ${tens + 10}`;
     return q(`On the number line, where does ${v} belong?`, vis,
       mpChoices(key, [`${tens - 10} and ${tens}`, `${tens + 10} and ${tens + 20}`, `${tens + 20} and ${tens + 30}`]),
-      `Look at the tens digit of ${v}. It is ${Math.floor(v / 10)} tens, so ${v} lands after ${tens} but before the next ten, ${tens + 10}.`,
+      `Look at the tens digit of ${v}. It stands for ${Math.floor(v / 10)} ${Math.floor(v / 10) === 1 ? 'ten' : 'tens'}, so ${v} lands after ${tens} but before the next ten, ${tens + 10}.`,
       `Where does the number ${v} belong on the number line?`);
   }
 
@@ -5518,7 +5517,7 @@ function genRegroup(L){
     const onesSum = (n1 % 10) + (n2 % 10) + (n3 % 10) + (n4 % 10);
     return q(`${n1} + ${n2} + ${n3} + ${n4} = ?`, mpColumn([n1, n2, n3, n4], '+'),
       numChoices(s, [s - 10, s + 10, s - n4, s - 1], 20, 140),
-      `Do the ones column first: ${n1 % 10} plus ${n2 % 10} plus ${n3 % 10} plus ${n4 % 10} is ${onesSum}, which is ${Math.floor(onesSum / 10)} tens and ${onesSum % 10} ones. Carry those tens up, then add every ten in the tens column.`,
+      `Do the ones column first: ${n1 % 10} plus ${n2 % 10} plus ${n3 % 10} plus ${n4 % 10} is ${onesSum}, which is ${Math.floor(onesSum / 10)} ${Math.floor(onesSum / 10) === 1 ? 'ten' : 'tens'} and ${onesSum % 10} ${onesSum % 10 === 1 ? 'one' : 'ones'}. Carry the ${Math.floor(onesSum / 10) === 1 ? 'ten' : 'tens'} up, then add every ten in the tens column.`,
       `What is ${n1} plus ${n2} plus ${n3} plus ${n4}?`);
   }
 
@@ -5585,7 +5584,7 @@ function genWordProblem(L){
   const it2 = pick(MP_ITEMS2);
   const hi = big ? 60 : 14;
   const lo = big ? 12 : 3;
-  const t = rint(1, 13);
+  const t = rint(1, curGrade() === 0 ? 10 : 13);   /* kindergarten gets no two-step stories */
 
   /* F1 result unknown, add */
   if (t === 1){
@@ -6300,7 +6299,7 @@ function sayN(n){return n<0?('negative '+fmtN(Math.abs(n))):fmtN(n);}
 const FRAC_DEN_WORD={2:'half',3:'third',4:'fourth',5:'fifth',6:'sixth',8:'eighth',10:'tenth',12:'twelfth',100:'hundredth'};
 function fracSay(a,b){
   const w=FRAC_DEN_WORD[b]||('over '+b);
-  if(FRAC_DEN_WORD[b])return a===1?('one '+w):(sayN(a)+' '+w+'s');
+  if(FRAC_DEN_WORD[b])return a===1?('one '+w):(sayN(a)+' '+(w==='half'?'halve':w)+'s');
   return sayN(a)+' over '+sayN(b);
 }
 function decSay(x){
@@ -6799,7 +6798,7 @@ function genFracOps(B){
     if(addQ){
       return q(x+'/'+den+' + '+y+'/'+den+' = ?',fracBarSVG(x,den),
         choicesFrom((x+y)+'/'+den,[(x+y)+'/'+(den*2),(x*y)+'/'+den!==(x+y)+'/'+den?(x*y)+'/'+den:(x+y+1)+'/'+den,(x+y-1)+'/'+den]),
-        'The pieces are the same size, '+FRAC_DEN_WORD[den]+'s, so just add how many pieces you have: '+x+' plus '+y+' is '+(x+y)+'. The bottom number does not change, because the size of the pieces did not change.',
+        'The pieces are the same size, '+(den===2?'halve':FRAC_DEN_WORD[den])+'s, so just add how many pieces you have: '+x+' plus '+y+' is '+(x+y)+'. The bottom number does not change, because the size of the pieces did not change.',
         fracSay(x,den)+' plus '+fracSay(y,den)+' equals what?');
     }
     const big=Math.max(x,y)+1<den?Math.max(x,y)+rint(1,den-1-Math.max(x,y)):den-1;
@@ -6816,7 +6815,7 @@ function genFracOps(B){
     const tot=w;
     return q(w+' × 1/'+den+' = ?','',
       choicesFrom(w+'/'+den,[w+'/'+(den*w),'1/'+(den*w),(w*den)+'/'+den]),
-      w+' copies of '+fracSay(1,den)+' is '+w+' pieces that are each '+FRAC_DEN_WORD[den]+'s, so the answer is '+fracSay(w,den)+'. Multiply the top by the whole number and leave the bottom alone.',
+      w+' copies of '+fracSay(1,den)+' is '+w+' pieces that are each one '+FRAC_DEN_WORD[den]+', so the answer is '+fracSay(w,den)+'. Multiply the top by the whole number and leave the bottom alone.',
       w+' times '+fracSay(1,den)+' equals what?');
   }
   if(t===3){
@@ -6825,7 +6824,7 @@ function genFracOps(B){
     const r=pick(rows);
     return q(r[0]+'/'+r[1]+' + '+r[2]+'/'+r[3]+' = ?','',
       choicesFrom(r[4]+'/'+r[5],[(r[0]+r[2])+'/'+(r[1]+r[3]),(r[4]+1)+'/'+r[5],(r[0]+r[2])+'/'+r[3]!==r[4]+'/'+r[5]?(r[0]+r[2])+'/'+r[3]:(r[4]-1)+'/'+r[5]]),
-      'The pieces are different sizes, so first rewrite '+fracSay(r[0],r[1])+' as '+FRAC_DEN_WORD[r[3]]+'s. Then the pieces match and you can add the counts. Adding tops and bottoms straight across is the trap answer.',
+      'The pieces are different sizes, so first rewrite '+fracSay(r[0],r[1])+' as '+(r[3]===2?'halve':FRAC_DEN_WORD[r[3]])+'s. Then the pieces match and you can add the counts. Adding tops and bottoms straight across is the trap answer.',
       fracSay(r[0],r[1])+' plus '+fracSay(r[2],r[3])+' equals what?');
   }
   /* band 5-6: fraction of a whole number, and unit fraction division */
@@ -8645,8 +8644,8 @@ const MG_TOPICS = [
     c: [{ l: 'Dog', s: 'dogs' }, { l: 'Cat', s: 'cats' },
         { l: 'Fish', s: 'fish' }, { l: 'Bird', s: 'birds' }] },
   { t: 'How We Get To School', v: 'take', who: 'children',
-    c: [{ l: 'Bus', s: 'the bus' }, { l: 'Car', s: 'a car' },
-        { l: 'Walk', s: 'walking' }, { l: 'Bike', s: 'a bike' }] },
+    c: [{ l: 'Bus', s: 'the bus' }, { l: 'Car', s: 'the car' },
+        { l: 'Train', s: 'the train' }, { l: 'Van', s: 'the van' }] },
   { t: 'Recess Games',    v: 'picked', who: 'children',
     c: [{ l: 'Tag', s: 'tag' }, { l: 'Ball', s: 'ball' },
         { l: 'Swing', s: 'swings' }, { l: 'Slide', s: 'the slide' }] },
@@ -12556,7 +12555,7 @@ function wShp(L,g){
     const vis=shapeRow(list.slice(0,5))+(list.length>5?'<br>'+shapeRow(list.slice(5)):'');
     if(t==='find'){const i=rint(0,kinds.length-1);
       const Q=nq('How many '+kinds[i]+'s do you see?',vis,cnt[i],[cnt[(i+1)%kinds.length],list.length,cnt[i]+1,cnt[i]-1],0,10,'',
-        'Touch each '+kinds[i]+' as you count. There are '+cnt[i]+'. '+cap(an(kinds[i]))+' has '+SIDES[kinds[i]]+' sides.','How many '+kinds[i]+'s do you see? Touch each one as you count.');
+        'Touch each '+kinds[i]+' as you count. There '+(cnt[i]===1?'is':'are')+' '+cnt[i]+'. '+cap(an(kinds[i]))+' has '+SIDES[kinds[i]]+' sides.','How many '+kinds[i]+'s do you see? Touch each one as you count.');
       Q.kx=list.join('');return Q;}
     const mx=Math.max.apply(null,cnt),few=rint(0,1)===1,key=few?Math.min.apply(null,cnt):mx,a=kinds[cnt.indexOf(key)];
     const Q=mc('Which shape do you see the '+(few?'fewest':'most')+' of?',vis,cap(a),kinds.filter(s=>s!==a).map(cap).concat(['Octagon']),
@@ -13453,6 +13452,11 @@ WIDEAPI.cove={id:'cod',sub:'math',name:'Code Cove',gen:function(L){const g=clamp
 WIDEAPI.missp=missp;WIDEAPI.words=[].concat(SPELL[2],SPELL[3],SPELL[4],SPELL[5],HOMO.map(h=>h[1].replace("'",'')),HOMO.map(h=>h[2].split('|')[0].replace("'",'')));
 })();
 
+
+/* kindergarten, steps 1 and 2: keep listening passages to 40 words */
+WORLDS.filter(w=>w.id==='sto').forEach(w=>{ const g0=w.gen; w.gen=function(L){ let Q=g0.call(w,L);
+  if (curGrade()===0 && (L||1)<3) for (let i=0;i<40 && String(Q.text).replace(/<[^>]*>/g,' ').trim().split(/\s+/).length>40;i++) Q=g0.call(w,L);
+  return Q; }; });
 
 /* the same words over a different picture, or over different choices in a sorting question, are a different question */
 function qKey(Q){
@@ -14822,9 +14826,9 @@ window.GLRace = function(canvas, hero){
   var gateOK=false, gateDigits='';
   var NUMW=['zero','one','two','three','four','five','six','seven','eight','nine'];
   function openGrown(tab){ go('grown'); phone.querySelector('.s-grown').scrollTop=0; gateOK=false; newGate(); gTab(tab); }
-  function newGate(){ gateDigits=''+rnd(1,9)+rnd(0,9)+rnd(1,9); $('gateWords').textContent=gateDigits.split('').map(function(d){return NUMW[+d];}).join(', '); $('gateIn').value=''; $('gateBad').textContent=''; $('planGate').hidden=false; $('planBody').hidden=true; }
+  function newGate(){ gateDigits=''+rnd(1,9)+rnd(0,9)+rnd(1,9); $('gateWords').textContent=gateDigits.split('').map(function(d){return NUMW[+d];}).join(', '); $('gateIn').value=''; $('gateBad').textContent=''; $('planGate').hidden=false; $('grownBody').hidden=true; }
   $('gateIn').addEventListener('input',function(){ var v=this.value.replace(/\D/g,''); if (v.length<3){ $('gateBad').textContent=''; return; }
-    if (v===gateDigits){ gateOK=true; $('planGate').hidden=true; $('planBody').hidden=false; drawPlans(); } else { $('gateBad').textContent='Those digits do not match. Try again.'; this.value=''; } });
+    if (v===gateDigits){ gateOK=true; $('planGate').hidden=true; $('grownBody').hidden=false; drawGrown(); } else { $('gateBad').textContent='Those digits do not match. Try again.'; this.value=''; } });
   function gTab(t){ [].forEach.call(document.querySelectorAll('.seg button'),function(b){ b.setAttribute('aria-selected', b.dataset.gp===t ? 'true':'false'); });
     ['progress','plans','students'].forEach(function(p){ $('gp-'+p).classList.toggle('on',p===t); }); drawGrown(); }
   [].forEach.call(document.querySelectorAll('.seg button'),function(b){ b.addEventListener('click',function(){ gTab(b.dataset.gp); }); });
@@ -14881,7 +14885,8 @@ window.GLRace = function(canvas, hero){
     if (SHOP) drawShop(box); else
     ['free','pro','advanced','enterprise'].forEach(function(id){ var p=PLANS[id], cur=S.plan===id, d=document.createElement('div'); d.className='plan'+(cur?' cur':'');
       d.innerHTML='<h3>'+p.name+(cur?'<span>Your plan</span>':'')+'</h3><div class="price">'+p.price+(p.alt?' <small>'+p.alt+'</small>':'')+'</div><p>'+p.blurb+'</p>';
-      if (!cur){ var b=document.createElement('button'); b.type='button'; b.className='pb'+(id==='free'||id==='enterprise'?' q':''); b.textContent = id==='enterprise' ? 'Ask about a school license' : id==='free' ? 'Switch to League Free' : 'Choose '+p.name;
+      if (!cur && window.__glPublic) d.innerHTML+='<p class="legal">'+(id==='enterprise'?'School plans are not open yet.':'Not on sale yet. It is coming with the iPhone and iPad app.')+'</p>';
+      else if (!cur){ var b=document.createElement('button'); b.type='button'; b.className='pb'+(id==='free'||id==='enterprise'?' q':''); b.textContent = id==='enterprise' ? 'Ask about a school license' : id==='free' ? 'Switch to League Free' : 'Choose '+p.name;
         b.addEventListener('click',function(){ if (id==='enterprise'){ toast('Prototype: this would open the schools page.'); return; } setPlan(id); drawGrown(); toast(id==='free'?'Prototype: back on League Free.':'Prototype: the purchase step opens here.'); }); d.appendChild(b); }
       box.appendChild(d); });
     var paid=S.plan!=='free'; $('limitBox').hidden=!paid; var lb=$('limits'); lb.innerHTML='';
