@@ -4965,6 +4965,15 @@ h3,
   -webkit-user-select: text;
   user-select: text;
 }
+.phone .s-q .qbar {
+  z-index: 3;
+  background: var(--sky);
+  margin-left: 0;
+  margin-right: 0;
+  padding: 0 24px 8px;
+  height: 64px;
+  box-sizing: border-box;
+}
 </style>
 <script>window.__glGapCss = ".cls>*+*{margin-left:8px}.flame>*+*{margin-left:6px}.play>*+*{margin-left:16px}.stars>*+*{margin-left:2px}.stepb .stars>*+*{margin-left:3px}.qbar>*+*{margin-left:14px}.pips>*+*{margin-left:10px}.count>*+*{margin-left:6px}.fb .row>*+*{margin-left:12px}.slots>*+*{margin-left:14px}.sum>*+*{margin-left:18px}.sum span>*+*{margin-left:8px}.rightTop>*+*{margin-left:14px}.coin>*+*{margin-left:6px}.gain>*+*{margin-left:18px}.gain span>*+*{margin-left:6px}.packrow>*+*{margin-left:10px}.hcard .tag>*+*{margin-left:5px}.mixb>*+*{margin-left:12px}.rask>*+*{margin-left:12px}.gp dl div>*+*{margin-left:16px}.tool>*+*{margin-left:12px}.limits>*{margin:0 8px 8px 0}.brand>*+*{margin-left:10px}.stop .pips>*+*{margin-left:4px}.gridp>*+*{margin-left:5px}.rask>*+*{margin-left:14px}.lights>*+*{margin-left:14px}.prizes>*{margin:0 10px 10px 0}.prizes span>*+*{margin-left:7px}[data-form=wide] .sheet.fb>*+*{margin-left:28px}.fgo>*+*{margin-left:12px}.facts>*{margin:0 18px 8px 0}.facts li>*+*{margin-left:8px}[data-form=wide] .facts>*{margin:0 22px 10px 0}.facts>*{margin:0 16px 8px 0}[data-form=wide] .facts>*{margin:0 24px 8px 0}.s-front .brand>*+*{margin-left:9px}[data-form=wide] .s-front .brand>*+*{margin-left:12px}.top>*+*{margin-left:12px}.rw>*+*{margin-left:8px}.rw .pips>*+*{margin-left:4px}[data-form=wide] .rw>*+*{margin-left:12px}.rstars>*+*{margin-left:5px}.rask p>*+*{margin-top:4px}.rstem>*+*{margin-left:5px}[data-form=wide] .rstem>*+*{margin-left:10px}.rprompt>*+*{margin-top:4px}.toolact>*{margin:0 10px 10px 0}.tsel>*+*{margin-left:8px}.mkrows div>*+*{margin-left:14px}.s-q.boss .bosshp>*+*{margin-left:8px}.shopfoot>*{margin:0 18px 4px 0}.mixrow.two .mixb>*+*{margin-top:4px}.cove.keys>*{margin:0 4px 4px 0}";
 (function() {
@@ -5119,7 +5128,7 @@ h3,
     </div>
     <div class="stem" id="stem"></div>
     <div class="choices" id="choices"></div>
-    <p class="hint" id="hint">Tap the speaker on a choice to hear it.</p>
+    <p class="hint" id="hint" style="display:none">Tap the speaker on a choice to hear it.</p>
     </div>
     <div class="sheet fb" id="fb" role="status">
       <div class="row"><button class="say sm" id="sayWhy" type="button" aria-label="Read the explanation aloud"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.500-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6"/></svg></button>
@@ -36899,6 +36908,10 @@ window.__glTestDay = "January 6";
         return /^en/i.test(v.lang);
       });
       if (!vs.length) return;
+      var own = vs.filter(function(v) {
+        return v.localService !== false;
+      });
+      if (own.length) vs = own;
       VOICE = vs.sort(function(a, b) {
         return score(b) - score(a);
       })[0];
@@ -38556,8 +38569,25 @@ window.__glTestDay = "January 6";
     $("sq").classList.remove("boss");
     go("home");
   });
+  function usableQ(q) {
+    return !!q && q.a >= 0 && q.a < q.ch.length && q.ch.length > 1 && q.ch.every(function(c) {
+      return /<(svg|img)/i.test(c) || String(c).replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").trim() !== "";
+    });
+  }
+  function safeQ() {
+    for (var i = 0; i < 10; i++) {
+      try {
+        var q = nextQ();
+        if (round.mock || usableQ(q)) return q;
+      } catch (e) {
+        if (round.mock) throw e;
+      }
+    }
+    round.w = "ops";
+    return nextQ();
+  }
   function showQ() {
-    var q = round.cur = nextQ(), box = $("choices");
+    var q = round.cur = safeQ(), box = $("choices");
     $("fb").classList.remove("on");
     box.classList.remove("locked");
     $("sq").classList.toggle("golden", !!q.gold || !!round.boss);
@@ -38571,6 +38601,7 @@ window.__glTestDay = "January 6";
     $("stem").style.display = q.stem ? "" : "none";
     box.innerHTML = "";
     $("qCoins").textContent = S.coins;
+    $("qscroll").style.paddingBottom = "";
     $("qscroll").scrollTop = 0;
     $("pips").innerHTML = Array.apply(null, Array(round.n)).map(function(_, k) {
       return '<i class="' + (k < round.i ? "did" : k === round.i ? "now" : "") + '"></i>';
@@ -38680,8 +38711,11 @@ window.__glTestDay = "January 6";
       $("sq").classList.add("answered");
       speak([$("fbH").textContent, plain(q.why)]);
       setTimeout(function() {
-        var sc = $("qscroll"), k2 = phone.getBoundingClientRect().width / phone.offsetWidth, r = els[q.a].getBoundingClientRect(), o = sc.getBoundingClientRect(), top = (r.top - o.top) / k2 + sc.scrollTop, vis2 = sc.clientHeight - $("fb").offsetHeight;
-        sc.scrollTop = Math.max(0, top - Math.max(8, (vis2 - r.height / k2) / 2));
+        var sc = $("qscroll");
+        sc.style.paddingBottom = $("fb").offsetHeight + 80 + "px";
+        var k2 = phone.getBoundingClientRect().width / phone.offsetWidth, r = els[q.a].getBoundingClientRect(), o = sc.getBoundingClientRect(), top = (r.top - o.top) / k2 + sc.scrollTop, fbEl = $("fb"), gap = Math.max(0, parseFloat(getComputedStyle(fbEl).bottom) || 0), vis2 = sc.clientHeight - fbEl.offsetHeight - gap, hgt = r.height / k2;
+        if (top >= sc.scrollTop && top + hgt + 8 <= sc.scrollTop + vis2) return;
+        sc.scrollTop = Math.max(0, top - Math.max(8, (vis2 - hgt) / 2));
       }, 280);
     }, k === q.a ? 560 : 420);
   }
