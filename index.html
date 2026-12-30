@@ -4935,6 +4935,14 @@ h3,
 .phone .s-stuff {
   touch-action: pan-y;
 }
+.testnote {
+  font: 400 15px/1.45 var(--sans);
+  background: #FFF3D1;
+  color: var(--ink);
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin: 0 0 12px;
+}
 </style>
 <script>window.__glGapCss = ".cls>*+*{margin-left:8px}.flame>*+*{margin-left:6px}.play>*+*{margin-left:16px}.stars>*+*{margin-left:2px}.stepb .stars>*+*{margin-left:3px}.qbar>*+*{margin-left:14px}.pips>*+*{margin-left:10px}.count>*+*{margin-left:6px}.fb .row>*+*{margin-left:12px}.slots>*+*{margin-left:14px}.sum>*+*{margin-left:18px}.sum span>*+*{margin-left:8px}.rightTop>*+*{margin-left:14px}.coin>*+*{margin-left:6px}.gain>*+*{margin-left:18px}.gain span>*+*{margin-left:6px}.packrow>*+*{margin-left:10px}.hcard .tag>*+*{margin-left:5px}.mixb>*+*{margin-left:12px}.rask>*+*{margin-left:12px}.gp dl div>*+*{margin-left:16px}.tool>*+*{margin-left:12px}.limits>*{margin:0 8px 8px 0}.brand>*+*{margin-left:10px}.stop .pips>*+*{margin-left:4px}.gridp>*+*{margin-left:5px}.rask>*+*{margin-left:14px}.lights>*+*{margin-left:14px}.prizes>*{margin:0 10px 10px 0}.prizes span>*+*{margin-left:7px}[data-form=wide] .sheet.fb>*+*{margin-left:28px}.fgo>*+*{margin-left:12px}.facts>*{margin:0 18px 8px 0}.facts li>*+*{margin-left:8px}[data-form=wide] .facts>*{margin:0 22px 10px 0}.facts>*{margin:0 16px 8px 0}[data-form=wide] .facts>*{margin:0 24px 8px 0}.s-front .brand>*+*{margin-left:9px}[data-form=wide] .s-front .brand>*+*{margin-left:12px}.top>*+*{margin-left:12px}.rw>*+*{margin-left:8px}.rw .pips>*+*{margin-left:4px}[data-form=wide] .rw>*+*{margin-left:12px}.rstars>*+*{margin-left:5px}.rask p>*+*{margin-top:4px}.rstem>*+*{margin-left:5px}[data-form=wide] .rstem>*+*{margin-left:10px}.rprompt>*+*{margin-top:4px}.toolact>*{margin:0 10px 10px 0}.tsel>*+*{margin-left:8px}.mkrows div>*+*{margin-left:14px}.s-q.boss .bosshp>*+*{margin-left:8px}.shopfoot>*{margin:0 18px 4px 0}.mixrow.two .mixb>*+*{margin-top:4px}.cove.keys>*{margin:0 4px 4px 0}";
 (function() {
@@ -5194,6 +5202,8 @@ h3,
 
 <script>window.__CLIPS = {};
 window.__glPublic = true;
+window.__glTestUntil = new Date(2027, 0, 7).getTime();
+window.__glTestDay = "January 6";
 </script>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'), /**
  * @license
@@ -39538,6 +39548,7 @@ window.__glPublic = true;
   var gateOK = false, gateDigits = "";
   var NUMW = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
   function openGrown(tab) {
+    testOver();
     go("grown");
     phone.querySelector(".s-grown").scrollTop = 0;
     gateOK = false;
@@ -39715,6 +39726,12 @@ window.__glPublic = true;
       toast("Added. Now training: " + S.name);
     });
   }
+  function testOpen() {
+    return !!window.__glPublic && Date.now() < (window.__glTestUntil || 0);
+  }
+  function testOver() {
+    if (window.__glPublic && !testOpen() && S.plan !== "free") setPlan("free");
+  }
   function setPlan(id) {
     S.plan = id;
     if (id === "free") {
@@ -39790,18 +39807,24 @@ window.__glPublic = true;
   function drawPlans() {
     var box = $("planList");
     box.innerHTML = "";
+    if (testOpen()) {
+      var tn = document.createElement("p");
+      tn.className = "testnote";
+      tn.innerHTML = "<b>Testing is open through " + window.__glTestDay + ".</b> Switch plans as often as you like. No payment is taken. After that day every device goes back to League Free, and progress is kept.";
+      box.appendChild(tn);
+    }
     if (SHOP) drawShop(box);
     else
       ["free", "pro", "advanced", "enterprise"].forEach(function(id) {
         var p = PLANS[id], cur = S.plan === id, d = document.createElement("div");
         d.className = "plan" + (cur ? " cur" : "");
         d.innerHTML = "<h3>" + p.name + (cur ? "<span>Your plan</span>" : "") + '</h3><div class="price">' + p.price + (p.alt ? " <small>" + p.alt + "</small>" : "") + "</div><p>" + p.blurb + "</p>";
-        if (!cur && window.__glPublic) d.innerHTML += '<p class="legal">' + (id === "enterprise" ? "School plans are not open yet." : "Not on sale yet. It is coming with the iPhone and iPad app.") + "</p>";
+        if (!cur && window.__glPublic && (id === "enterprise" || !testOpen())) d.innerHTML += '<p class="legal">' + (id === "enterprise" ? "School plans are not open yet." : "Not on sale yet. It is coming with the iPhone and iPad app.") + "</p>";
         else if (!cur) {
           var b = document.createElement("button");
           b.type = "button";
           b.className = "pb" + (id === "free" || id === "enterprise" ? " q" : "");
-          b.textContent = id === "enterprise" ? "Ask about a school license" : id === "free" ? "Switch to League Free" : "Choose " + p.name;
+          b.textContent = id === "enterprise" ? "Ask about a school license" : id === "free" ? "Switch to League Free" : testOpen() ? "Try " + p.name : "Choose " + p.name;
           b.addEventListener("click", function() {
             if (id === "enterprise") {
               toast("Prototype: this would open the schools page.");
@@ -39809,7 +39832,7 @@ window.__glPublic = true;
             }
             setPlan(id);
             drawGrown();
-            toast(id === "free" ? "Prototype: back on League Free." : "Prototype: the purchase step opens here.");
+            toast(testOpen() ? p.name + " is on. No payment is taken." : id === "free" ? "Prototype: back on League Free." : "Prototype: the purchase step opens here.");
           });
           d.appendChild(b);
         }
@@ -40010,6 +40033,7 @@ window.__glPublic = true;
     }
   });
   var returning = loadState();
+  testOver();
   paint();
   armNudge();
   if (SHOP) SHOP.postMessage({ cmd: "load" });
