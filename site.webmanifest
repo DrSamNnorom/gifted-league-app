@@ -1,0 +1,20 @@
+{
+ "name": "The Gifted League",
+ "short_name": "Gifted League",
+ "start_url": "/",
+ "display": "browser",
+ "background_color": "#2A62F2",
+ "theme_color": "#EEF4FF",
+ "icons": [
+  {
+   "src": "apple-touch-icon.png",
+   "sizes": "180x180",
+   "type": "image/png"
+  },
+  {
+   "src": "shield-ios-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  }
+ ]
+}
